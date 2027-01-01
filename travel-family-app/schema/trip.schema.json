@@ -1,0 +1,921 @@
+{
+  "$ref": "#/definitions/TripFile",
+  "definitions": {
+    "TripFile": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "trip": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "startDate": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "endDate": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "travellers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "baseCurrency": {
+              "type": "string",
+              "enum": [
+                "EUR",
+                "VND",
+                "THB",
+                "KHR",
+                "USD",
+                "SGD"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "startDate",
+            "endDate",
+            "travellers",
+            "baseCurrency"
+          ],
+          "additionalProperties": true
+        },
+        "exchangeRates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "VND",
+                  "THB",
+                  "KHR",
+                  "USD",
+                  "SGD"
+                ]
+              },
+              "perEur": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "currency",
+              "perEur"
+            ],
+            "additionalProperties": true
+          },
+          "default": []
+        },
+        "bases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "checkIn": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "checkOut": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "recommendedAreas": {
+                "type": "string",
+                "default": ""
+              },
+              "avoidAreas": {
+                "type": "string",
+                "default": ""
+              },
+              "tips": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "apps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "payment": {
+                "type": "string",
+                "default": ""
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": true
+          },
+          "default": []
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "number": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              },
+              "baseId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "summary": {
+                "type": "string",
+                "default": ""
+              },
+              "notes": {
+                "type": "string",
+                "default": ""
+              },
+              "status": {
+                "type": "string",
+                "default": "planned"
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "number",
+              "baseId"
+            ],
+            "additionalProperties": true
+          },
+          "default": []
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "baseId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "category": {
+                "type": "string"
+              },
+              "lat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "lng": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "address": {
+                "type": "string",
+                "default": ""
+              },
+              "url": {
+                "type": "string",
+                "default": ""
+              }
+            },
+            "required": [
+              "id",
+              "baseId",
+              "name",
+              "category",
+              "lat",
+              "lng"
+            ],
+            "additionalProperties": true
+          },
+          "default": []
+        },
+        "activities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dayId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "placeId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "startTime": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "endTime": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "timeText": {
+                "type": "string",
+                "default": ""
+              },
+              "durationHours": {
+                "type": "number",
+                "minimum": 0
+              },
+              "category": {
+                "type": "string"
+              },
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "mandatory",
+                  "recommended",
+                  "optional"
+                ]
+              },
+              "planningStatus": {
+                "type": "string",
+                "default": "planned"
+              },
+              "executionStatus": {
+                "type": "string",
+                "enum": [
+                  "todo",
+                  "done",
+                  "skipped"
+                ],
+                "default": "todo"
+              },
+              "rating": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "notes": {
+                "type": "string",
+                "default": ""
+              },
+              "optionGroupId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "dayId",
+              "placeId",
+              "title",
+              "durationHours",
+              "category",
+              "priority",
+              "optionGroupId"
+            ],
+            "additionalProperties": true
+          },
+          "default": []
+        },
+        "optionGroups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "hotel",
+                  "cruise",
+                  "restaurant",
+                  "poi",
+                  "experience",
+                  "transport"
+                ]
+              },
+              "baseId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dayId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "activeOptionId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "priceMin": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "priceMax": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "priceUnit": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "night",
+                            "total",
+                            "person"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "EUR",
+                        "VND",
+                        "THB",
+                        "KHR",
+                        "USD",
+                        "SGD"
+                      ]
+                    },
+                    "rating": {
+                      "type": "string",
+                      "default": ""
+                    },
+                    "pros": {
+                      "type": "string",
+                      "default": ""
+                    },
+                    "alerts": {
+                      "type": "string",
+                      "default": ""
+                    },
+                    "url": {
+                      "type": "string",
+                      "default": ""
+                    },
+                    "bookingStatus": {
+                      "type": "string",
+                      "default": ""
+                    },
+                    "freeCancellationUntil": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "priceMin",
+                    "priceMax",
+                    "currency"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "baseId",
+              "dayId",
+              "activeOptionId",
+              "options"
+            ],
+            "additionalProperties": true
+          },
+          "default": []
+        },
+        "transfers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dayId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "type": "string",
+                "default": ""
+              },
+              "to": {
+                "type": "string",
+                "default": ""
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "car",
+                  "transit",
+                  "boat",
+                  "flight",
+                  "walk"
+                ]
+              },
+              "main": {
+                "type": "string",
+                "default": ""
+              },
+              "alternative": {
+                "type": "string",
+                "default": ""
+              },
+              "doorToDoor": {
+                "type": "string",
+                "default": ""
+              },
+              "safetyMargin": {
+                "type": "string",
+                "default": ""
+              },
+              "notes": {
+                "type": "string",
+                "default": ""
+              }
+            },
+            "required": [
+              "id",
+              "dayId",
+              "mode"
+            ],
+            "additionalProperties": true
+          },
+          "default": []
+        },
+        "walkingRoutes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "baseId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dayId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "distanceKm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "duration": {
+                "type": "string",
+                "default": ""
+              },
+              "difficulty": {
+                "type": "string",
+                "default": ""
+              },
+              "stops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "hiddenGem": {
+                      "type": "boolean",
+                      "default": false
+                    },
+                    "lat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "lng": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "order",
+                    "name",
+                    "lat",
+                    "lng"
+                  ],
+                  "additionalProperties": true
+                }
+              },
+              "tips": {
+                "type": "string",
+                "default": ""
+              }
+            },
+            "required": [
+              "id",
+              "baseId",
+              "dayId",
+              "name",
+              "distanceKm",
+              "stops"
+            ],
+            "additionalProperties": true
+          },
+          "default": []
+        },
+        "budget": {
+          "type": "object",
+          "properties": {
+            "contingencyPct": {
+              "type": "object",
+              "properties": {
+                "economy": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "realistic": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "comfort": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "economy",
+                "realistic",
+                "comfort"
+              ],
+              "additionalProperties": true
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "economy": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "realistic": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "comfort": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "notes": {
+                    "type": "string",
+                    "default": ""
+                  }
+                },
+                "required": [
+                  "id",
+                  "category",
+                  "economy",
+                  "realistic",
+                  "comfort"
+                ],
+                "additionalProperties": true
+              }
+            }
+          },
+          "required": [
+            "contingencyPct",
+            "lines"
+          ],
+          "additionalProperties": true
+        },
+        "expenses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "category": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "VND",
+                  "THB",
+                  "KHR",
+                  "USD",
+                  "SGD"
+                ]
+              },
+              "perEurRate": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "amountEur": {
+                "type": "number",
+                "minimum": 0
+              },
+              "baseId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "dayId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "estimated",
+                  "reserved",
+                  "paid"
+                ],
+                "default": "paid"
+              },
+              "notes": {
+                "type": "string",
+                "default": ""
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "category",
+              "amount",
+              "currency",
+              "perEurRate"
+            ],
+            "additionalProperties": true
+          },
+          "default": []
+        },
+        "checklist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "task": {
+                "type": "string",
+                "minLength": 1
+              },
+              "period": {
+                "type": "string",
+                "default": ""
+              },
+              "dueDate": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "priority": {
+                "type": "string",
+                "default": "medium"
+              },
+              "status": {
+                "type": "string",
+                "default": "todo"
+              },
+              "notes": {
+                "type": "string",
+                "default": ""
+              }
+            },
+            "required": [
+              "id",
+              "task",
+              "dueDate"
+            ],
+            "additionalProperties": true
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "trip",
+        "budget"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
