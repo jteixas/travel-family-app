@@ -4,10 +4,11 @@ import type {
   PlanningTask,
   Trip,
 } from './types.ts'
+import { createUuid } from '../utils/createUuid.ts'
 
 function metadata() {
   return {
-    id: crypto.randomUUID(),
+    id: createUuid(),
     updated_at: new Date().toISOString(),
     deleted_at: null,
   }

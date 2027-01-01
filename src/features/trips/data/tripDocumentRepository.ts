@@ -1,5 +1,6 @@
-import { liveQuery } from 'dexie'
+﻿import { liveQuery } from 'dexie'
 import type { TripFileV1 } from '../model/tripSchema.ts'
+import { createUuid } from '../../../utils/createUuid.ts'
 import {
   type ChangeHistoryRecord,
   tripDocumentDatabase,
@@ -75,7 +76,7 @@ export class TripDocumentRepository {
 
   async archiveTrip(id: string) {
     const existing = await tripDocumentDatabase.tripDocuments.get(id)
-    if (!existing) throw new Error('Viagem não encontrada.')
+    if (!existing) throw new Error('Viagem nÃ£o encontrada.')
     await tripDocumentDatabase.tripDocuments.put({
       ...existing,
       archivedAt: new Date().toISOString(),
@@ -86,7 +87,7 @@ export class TripDocumentRepository {
   async createWorkspaceBackup(reason: string) {
     const snapshots = await tripDocumentDatabase.tripDocuments.toArray()
     const backup: WorkspaceBackupRecord = {
-      id: crypto.randomUUID(),
+      id: createUuid(),
       createdAt: new Date().toISOString(),
       reason,
       snapshots,
@@ -113,7 +114,7 @@ export class TripDocumentRepository {
     activityId: string,
     executionStatus: 'todo' | 'done' | 'skipped',
   ) {
-    const actionGroupId = crypto.randomUUID()
+    const actionGroupId = createUuid()
     const now = new Date().toISOString()
 
     await tripDocumentDatabase.transaction(
@@ -122,10 +123,10 @@ export class TripDocumentRepository {
       tripDocumentDatabase.changeHistory,
       async () => {
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
 
         const activityIndex = trip.snapshot.activities.findIndex((entry) => entry.id === activityId)
-        if (activityIndex < 0) throw new Error('Atividade não encontrada.')
+        if (activityIndex < 0) throw new Error('Atividade nÃ£o encontrada.')
 
         const current = trip.snapshot.activities[activityIndex]
         if (current.executionStatus === executionStatus) return
@@ -167,7 +168,7 @@ export class TripDocumentRepository {
       notes: string
     },
   ) {
-    const actionGroupId = crypto.randomUUID()
+    const actionGroupId = createUuid()
     const now = new Date().toISOString()
 
     await tripDocumentDatabase.transaction(
@@ -176,10 +177,10 @@ export class TripDocumentRepository {
       tripDocumentDatabase.changeHistory,
       async () => {
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
 
         const activityIndex = trip.snapshot.activities.findIndex((entry) => entry.id === activityId)
-        if (activityIndex < 0) throw new Error('Atividade não encontrada.')
+        if (activityIndex < 0) throw new Error('Atividade nÃ£o encontrada.')
 
         const current = trip.snapshot.activities[activityIndex]
         const nextRating = payload.rating
@@ -249,7 +250,7 @@ export class TripDocumentRepository {
       priority: ActivityPriority
     },
   ) {
-    const actionGroupId = crypto.randomUUID()
+    const actionGroupId = createUuid()
     const now = new Date().toISOString()
     const nextTitle = payload.title.trim()
     const nextCategory = payload.category.trim()
@@ -257,9 +258,9 @@ export class TripDocumentRepository {
     const nextEndTime = normalizeTimeValue(payload.endTime)
     const nextPriority = payload.priority
 
-    if (!nextTitle) throw new Error('O título da atividade é obrigatório.')
-    if (!nextCategory) throw new Error('A categoria da atividade é obrigatória.')
-    if (!isPriority(nextPriority)) throw new Error('Prioridade inválida.')
+    if (!nextTitle) throw new Error('O tÃ­tulo da atividade Ã© obrigatÃ³rio.')
+    if (!nextCategory) throw new Error('A categoria da atividade Ã© obrigatÃ³ria.')
+    if (!isPriority(nextPriority)) throw new Error('Prioridade invÃ¡lida.')
 
     await tripDocumentDatabase.transaction(
       'rw',
@@ -267,10 +268,10 @@ export class TripDocumentRepository {
       tripDocumentDatabase.changeHistory,
       async () => {
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
 
         const activityIndex = trip.snapshot.activities.findIndex((entry) => entry.id === activityId)
-        if (activityIndex < 0) throw new Error('Atividade não encontrada.')
+        if (activityIndex < 0) throw new Error('Atividade nÃ£o encontrada.')
 
         const current = trip.snapshot.activities[activityIndex]
         const changedFields: ChangeHistoryRecord[] = []
@@ -358,7 +359,7 @@ export class TripDocumentRepository {
       payment: string
     },
   ) {
-    const actionGroupId = crypto.randomUUID()
+    const actionGroupId = createUuid()
     const now = new Date().toISOString()
     const next = {
       name: payload.name.trim(),
@@ -369,7 +370,7 @@ export class TripDocumentRepository {
       payment: payload.payment.trim(),
     }
 
-    if (!next.name) throw new Error('O nome da base é obrigatório.')
+    if (!next.name) throw new Error('O nome da base Ã© obrigatÃ³rio.')
 
     await tripDocumentDatabase.transaction(
       'rw',
@@ -377,10 +378,10 @@ export class TripDocumentRepository {
       tripDocumentDatabase.changeHistory,
       async () => {
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
 
         const baseIndex = trip.snapshot.bases.findIndex((entry) => entry.id === baseId)
-        if (baseIndex < 0) throw new Error('Base não encontrada.')
+        if (baseIndex < 0) throw new Error('Base nÃ£o encontrada.')
 
         const current = trip.snapshot.bases[baseIndex]
         const changes: ChangeHistoryRecord[] = []
@@ -465,7 +466,7 @@ export class TripDocumentRepository {
       status: string
     },
   ) {
-    const actionGroupId = crypto.randomUUID()
+    const actionGroupId = createUuid()
     const now = new Date().toISOString()
     const next = {
       baseId: payload.baseId,
@@ -480,9 +481,9 @@ export class TripDocumentRepository {
       tripDocumentDatabase.changeHistory,
       async () => {
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
         const dayIndex = trip.snapshot.days.findIndex((entry) => entry.id === dayId)
-        if (dayIndex < 0) throw new Error('Dia não encontrado.')
+        if (dayIndex < 0) throw new Error('Dia nÃ£o encontrado.')
 
         const current = trip.snapshot.days[dayIndex]
         const changes: ChangeHistoryRecord[] = []
@@ -520,7 +521,7 @@ export class TripDocumentRepository {
       notes: string
     },
   ) {
-    const actionGroupId = crypto.randomUUID()
+    const actionGroupId = createUuid()
     const now = new Date().toISOString()
     const date = payload.date.trim()
     const category = payload.category.trim()
@@ -528,13 +529,13 @@ export class TripDocumentRepository {
     const amount = payload.amount
     const perEurRate = payload.perEurRate
 
-    if (!isIsoDate(date)) throw new Error('Data inválida. Use o formato YYYY-MM-DD.')
-    if (!category) throw new Error('A categoria do gasto é obrigatória.')
+    if (!isIsoDate(date)) throw new Error('Data invÃ¡lida. Use o formato YYYY-MM-DD.')
+    if (!category) throw new Error('A categoria do gasto Ã© obrigatÃ³ria.')
     if (!Number.isFinite(amount) || amount <= 0) throw new Error('O valor do gasto tem de ser maior que zero.')
-    if (!Number.isFinite(perEurRate) || perEurRate <= 0) throw new Error('Taxa por EUR inválida.')
+    if (!Number.isFinite(perEurRate) || perEurRate <= 0) throw new Error('Taxa por EUR invÃ¡lida.')
 
     const amountEur = roundTo2(payload.currency === 'EUR' ? amount : amount / perEurRate)
-    const expenseId = `expense-${date}-${crypto.randomUUID().slice(0, 8)}`
+    const expenseId = `expense-${date}-${createUuid().slice(0, 8)}`
 
     await tripDocumentDatabase.transaction(
       'rw',
@@ -542,7 +543,7 @@ export class TripDocumentRepository {
       tripDocumentDatabase.changeHistory,
       async () => {
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
 
         const createdExpense: TripFileV1['expenses'][number] = {
           id: expenseId,
@@ -597,7 +598,7 @@ export class TripDocumentRepository {
       notes: string
     },
   ) {
-    const actionGroupId = crypto.randomUUID()
+    const actionGroupId = createUuid()
     const now = new Date().toISOString()
     const date = payload.date.trim()
     const category = payload.category.trim()
@@ -605,10 +606,10 @@ export class TripDocumentRepository {
     const amount = payload.amount
     const perEurRate = payload.perEurRate
 
-    if (!isIsoDate(date)) throw new Error('Data inválida. Use o formato YYYY-MM-DD.')
-    if (!category) throw new Error('A categoria do gasto é obrigatória.')
+    if (!isIsoDate(date)) throw new Error('Data invÃ¡lida. Use o formato YYYY-MM-DD.')
+    if (!category) throw new Error('A categoria do gasto Ã© obrigatÃ³ria.')
     if (!Number.isFinite(amount) || amount <= 0) throw new Error('O valor do gasto tem de ser maior que zero.')
-    if (!Number.isFinite(perEurRate) || perEurRate <= 0) throw new Error('Taxa por EUR inválida.')
+    if (!Number.isFinite(perEurRate) || perEurRate <= 0) throw new Error('Taxa por EUR invÃ¡lida.')
 
     const amountEur = roundTo2(payload.currency === 'EUR' ? amount : amount / perEurRate)
 
@@ -618,9 +619,9 @@ export class TripDocumentRepository {
       tripDocumentDatabase.changeHistory,
       async () => {
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
         const expenseIndex = trip.snapshot.expenses.findIndex((entry) => entry.id === expenseId)
-        if (expenseIndex < 0) throw new Error('Gasto não encontrado.')
+        if (expenseIndex < 0) throw new Error('Gasto nÃ£o encontrado.')
 
         const current = trip.snapshot.expenses[expenseIndex]
         const next = {
@@ -666,7 +667,7 @@ export class TripDocumentRepository {
     checklistId: string,
     status: 'todo' | 'in_progress' | 'done',
   ) {
-    const actionGroupId = crypto.randomUUID()
+    const actionGroupId = createUuid()
     const now = new Date().toISOString()
 
     await tripDocumentDatabase.transaction(
@@ -675,9 +676,9 @@ export class TripDocumentRepository {
       tripDocumentDatabase.changeHistory,
       async () => {
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
         const checklistIndex = trip.snapshot.checklist.findIndex((entry) => entry.id === checklistId)
-        if (checklistIndex < 0) throw new Error('Tarefa de checklist não encontrada.')
+        if (checklistIndex < 0) throw new Error('Tarefa de checklist nÃ£o encontrada.')
 
         const current = trip.snapshot.checklist[checklistIndex]
         if ((current.status ?? '') === status) return
@@ -712,7 +713,7 @@ export class TripDocumentRepository {
   }
 
   async deleteExpense(tripId: string, expenseId: string) {
-    const actionGroupId = crypto.randomUUID()
+    const actionGroupId = createUuid()
     const now = new Date().toISOString()
 
     await tripDocumentDatabase.transaction(
@@ -721,9 +722,9 @@ export class TripDocumentRepository {
       tripDocumentDatabase.changeHistory,
       async () => {
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
         const expenseIndex = trip.snapshot.expenses.findIndex((entry) => entry.id === expenseId)
-        if (expenseIndex < 0) throw new Error('Gasto não encontrado.')
+        if (expenseIndex < 0) throw new Error('Gasto nÃ£o encontrado.')
 
         const current = trip.snapshot.expenses[expenseIndex]
         const updatedExpenses = trip.snapshot.expenses.filter((entry) => entry.id !== expenseId)
@@ -758,13 +759,13 @@ export class TripDocumentRepository {
     currency: 'EUR' | 'VND' | 'THB' | 'KHR' | 'USD' | 'SGD',
     perEur: number,
   ) {
-    if (currency === 'EUR') throw new Error('A taxa de EUR é sempre 1.')
-    if (!Number.isFinite(perEur) || perEur <= 0) throw new Error('Taxa por EUR inválida.')
+    if (currency === 'EUR') throw new Error('A taxa de EUR Ã© sempre 1.')
+    if (!Number.isFinite(perEur) || perEur <= 0) throw new Error('Taxa por EUR invÃ¡lida.')
 
     const now = new Date().toISOString()
     await tripDocumentDatabase.transaction('rw', tripDocumentDatabase.tripDocuments, async () => {
       const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-      if (!trip) throw new Error('Viagem não encontrada.')
+      if (!trip) throw new Error('Viagem nÃ£o encontrada.')
 
       const rates = trip.snapshot.exchangeRates.slice()
       const index = rates.findIndex((entry) => entry.currency === currency)
@@ -791,7 +792,7 @@ export class TripDocumentRepository {
     optionGroupId: string,
     activeOptionId: string | null,
   ) {
-    const actionGroupId = crypto.randomUUID()
+    const actionGroupId = createUuid()
     const now = new Date().toISOString()
 
     await tripDocumentDatabase.transaction(
@@ -800,16 +801,16 @@ export class TripDocumentRepository {
       tripDocumentDatabase.changeHistory,
       async () => {
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
         const groupIndex = trip.snapshot.optionGroups.findIndex((entry) => entry.id === optionGroupId)
-        if (groupIndex < 0) throw new Error('Grupo de opções não encontrado.')
+        if (groupIndex < 0) throw new Error('Grupo de opÃ§Ãµes nÃ£o encontrado.')
 
         const current = trip.snapshot.optionGroups[groupIndex]
         if (
           activeOptionId !== null &&
           !current.options.some((option) => option.id === activeOptionId)
         ) {
-          throw new Error('Opção ativa inválida para este grupo.')
+          throw new Error('OpÃ§Ã£o ativa invÃ¡lida para este grupo.')
         }
 
         const nextActiveOptionId = activeOptionId
@@ -856,7 +857,7 @@ export class TripDocumentRepository {
           .reverse()
           .sortBy('timestamp')
         const last = history.find((entry) => entry.undoneAt === null && entry.origin === 'manual')
-        if (!last) throw new Error('Não há ações para anular.')
+        if (!last) throw new Error('NÃ£o hÃ¡ aÃ§Ãµes para anular.')
 
         const groupEntries = history.filter(
           (entry) =>
@@ -864,10 +865,10 @@ export class TripDocumentRepository {
             entry.undoneAt === null &&
             entry.origin === 'manual',
         )
-        if (groupEntries.length === 0) throw new Error('Não há ações para anular.')
+        if (groupEntries.length === 0) throw new Error('NÃ£o hÃ¡ aÃ§Ãµes para anular.')
 
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
         const now = new Date().toISOString()
         const updatedActivities = trip.snapshot.activities.slice()
         const updatedBases = trip.snapshot.bases.slice()
@@ -962,16 +963,16 @@ export class TripDocumentRepository {
       tripDocumentDatabase.changeHistory,
       async () => {
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
 
         const historyEntry = await tripDocumentDatabase.changeHistory.get(historyId)
         if (!historyEntry || historyEntry.tripId !== tripId) {
-          throw new Error('Entrada de histórico não encontrada.')
+          throw new Error('Entrada de histÃ³rico nÃ£o encontrada.')
         }
 
         const beforeValue = parseJsonValue(historyEntry.beforeJson)
         const now = new Date().toISOString()
-        const actionGroupId = crypto.randomUUID()
+        const actionGroupId = createUuid()
         const updatedActivities = trip.snapshot.activities.slice()
         const updatedBases = trip.snapshot.bases.slice()
         const updatedDays = trip.snapshot.days.slice()
@@ -984,19 +985,19 @@ export class TripDocumentRepository {
           const activityIndex = updatedActivities.findIndex(
             (activity) => activity.id === historyEntry.entityId,
           )
-          if (activityIndex < 0) throw new Error('Atividade não encontrada para restauro.')
+          if (activityIndex < 0) throw new Error('Atividade nÃ£o encontrada para restauro.')
           currentValue = readActivityFieldValue(updatedActivities[activityIndex], historyEntry.field)
           const next = applyActivityBeforeValue(updatedActivities[activityIndex], historyEntry.field, beforeValue)
-          if (!next) throw new Error('Campo de atividade não suportado para restauro.')
+          if (!next) throw new Error('Campo de atividade nÃ£o suportado para restauro.')
           updatedActivities[activityIndex] = next
         } else if (historyEntry.entityType === 'base') {
           const baseIndex = updatedBases.findIndex((base) => base.id === historyEntry.entityId)
-          if (baseIndex < 0) throw new Error('Base não encontrada para restauro.')
+          if (baseIndex < 0) throw new Error('Base nÃ£o encontrada para restauro.')
           currentValue = readBaseFieldValue(updatedBases[baseIndex], historyEntry.field)
           updatedBases[baseIndex] = applyBaseBeforeValue(updatedBases[baseIndex], historyEntry.field, beforeValue)
         } else if (historyEntry.entityType === 'day') {
           const dayIndex = updatedDays.findIndex((day) => day.id === historyEntry.entityId)
-          if (dayIndex < 0) throw new Error('Dia não encontrado para restauro.')
+          if (dayIndex < 0) throw new Error('Dia nÃ£o encontrado para restauro.')
           currentValue = readDayFieldValue(updatedDays[dayIndex], historyEntry.field)
           updatedDays[dayIndex] = applyDayBeforeValue(updatedDays[dayIndex], historyEntry.field, beforeValue)
         } else if (historyEntry.entityType === 'expense') {
@@ -1011,7 +1012,7 @@ export class TripDocumentRepository {
           const optionGroupIndex = updatedOptionGroups.findIndex(
             (optionGroup) => optionGroup.id === historyEntry.entityId,
           )
-          if (optionGroupIndex < 0) throw new Error('Grupo de opções não encontrado para restauro.')
+          if (optionGroupIndex < 0) throw new Error('Grupo de opÃ§Ãµes nÃ£o encontrado para restauro.')
           currentValue = readOptionGroupFieldValue(updatedOptionGroups[optionGroupIndex], historyEntry.field)
           updatedOptionGroups[optionGroupIndex] = applyOptionGroupBeforeValue(
             updatedOptionGroups[optionGroupIndex],
@@ -1020,7 +1021,7 @@ export class TripDocumentRepository {
           )
         } else if (historyEntry.entityType === 'checklist') {
           const checklistIndex = updatedChecklist.findIndex((task) => task.id === historyEntry.entityId)
-          if (checklistIndex < 0) throw new Error('Tarefa de checklist não encontrada para restauro.')
+          if (checklistIndex < 0) throw new Error('Tarefa de checklist nÃ£o encontrada para restauro.')
           currentValue = readChecklistFieldValue(updatedChecklist[checklistIndex], historyEntry.field)
           updatedChecklist[checklistIndex] = applyChecklistBeforeValue(
             updatedChecklist[checklistIndex],
@@ -1028,7 +1029,7 @@ export class TripDocumentRepository {
             beforeValue,
           )
         } else {
-          throw new Error('Tipo de entidade não suportado para restauro.')
+          throw new Error('Tipo de entidade nÃ£o suportado para restauro.')
         }
 
         if (JSON.stringify(currentValue) === JSON.stringify(beforeValue)) return
@@ -1049,7 +1050,7 @@ export class TripDocumentRepository {
         })
 
         await tripDocumentDatabase.changeHistory.put({
-          id: crypto.randomUUID(),
+          id: createUuid(),
           tripId,
           timestamp: now,
           entityType: historyEntry.entityType,
@@ -1067,7 +1068,7 @@ export class TripDocumentRepository {
 
   async listDeletedActivities(tripId: string) {
     const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-    if (!trip) throw new Error('Viagem não encontrada.')
+    if (!trip) throw new Error('Viagem nÃ£o encontrada.')
     return trip.snapshot.activities
       .filter((entry) => (entry as TrashAwareActivity).deletedAt)
       .sort((a, b) =>
@@ -1102,7 +1103,7 @@ export class TripDocumentRepository {
 
   private async setActivityDeletedState(tripId: string, activityId: string, deleted: boolean) {
     const now = new Date().toISOString()
-    const actionGroupId = crypto.randomUUID()
+    const actionGroupId = createUuid()
 
     await tripDocumentDatabase.transaction(
       'rw',
@@ -1110,10 +1111,10 @@ export class TripDocumentRepository {
       tripDocumentDatabase.changeHistory,
       async () => {
         const trip = await tripDocumentDatabase.tripDocuments.get(tripId)
-        if (!trip) throw new Error('Viagem não encontrada.')
+        if (!trip) throw new Error('Viagem nÃ£o encontrada.')
 
         const activityIndex = trip.snapshot.activities.findIndex((entry) => entry.id === activityId)
-        if (activityIndex < 0) throw new Error('Atividade não encontrada.')
+        if (activityIndex < 0) throw new Error('Atividade nÃ£o encontrada.')
 
         const current = trip.snapshot.activities[activityIndex] as TrashAwareActivity
         const beforeValue = current.deletedAt ?? null
@@ -1196,7 +1197,7 @@ function createHistoryEntry(
   timestamp: string,
 ): ChangeHistoryRecord {
   return {
-    id: crypto.randomUUID(),
+    id: createUuid(),
     tripId,
     timestamp,
     entityType,
@@ -1427,7 +1428,7 @@ function readActivityFieldValue(activity: TripFileV1['activities'][number], fiel
   if (field === 'endTime') return activity.endTime ?? null
   if (field === 'category') return activity.category
   if (field === 'priority') return activity.priority
-  throw new Error('Campo de atividade não suportado.')
+  throw new Error('Campo de atividade nÃ£o suportado.')
 }
 
 function readBaseFieldValue(base: TripFileV1['bases'][number], field: string) {
@@ -1437,7 +1438,7 @@ function readBaseFieldValue(base: TripFileV1['bases'][number], field: string) {
   if (field === 'recommendedAreas') return base.recommendedAreas ?? ''
   if (field === 'avoidAreas') return base.avoidAreas ?? ''
   if (field === 'payment') return base.payment ?? ''
-  throw new Error('Campo de base não suportado.')
+  throw new Error('Campo de base nÃ£o suportado.')
 }
 
 function applyBaseBeforeValue(
@@ -1446,34 +1447,34 @@ function applyBaseBeforeValue(
   beforeValue: unknown,
 ) {
   if (field === 'name') {
-    if (typeof beforeValue !== 'string') throw new Error('Valor de nome inválido no histórico.')
+    if (typeof beforeValue !== 'string') throw new Error('Valor de nome invÃ¡lido no histÃ³rico.')
     return { ...base, name: beforeValue }
   }
   if (field === 'checkIn') {
     if (beforeValue !== null && typeof beforeValue !== 'string') {
-      throw new Error('Valor de check-in inválido no histórico.')
+      throw new Error('Valor de check-in invÃ¡lido no histÃ³rico.')
     }
     return { ...base, checkIn: beforeValue }
   }
   if (field === 'checkOut') {
     if (beforeValue !== null && typeof beforeValue !== 'string') {
-      throw new Error('Valor de check-out inválido no histórico.')
+      throw new Error('Valor de check-out invÃ¡lido no histÃ³rico.')
     }
     return { ...base, checkOut: beforeValue }
   }
   if (field === 'recommendedAreas') {
-    if (typeof beforeValue !== 'string') throw new Error('Valor de zonas recomendado inválido.')
+    if (typeof beforeValue !== 'string') throw new Error('Valor de zonas recomendado invÃ¡lido.')
     return { ...base, recommendedAreas: beforeValue }
   }
   if (field === 'avoidAreas') {
-    if (typeof beforeValue !== 'string') throw new Error('Valor de zonas a evitar inválido.')
+    if (typeof beforeValue !== 'string') throw new Error('Valor de zonas a evitar invÃ¡lido.')
     return { ...base, avoidAreas: beforeValue }
   }
   if (field === 'payment') {
-    if (typeof beforeValue !== 'string') throw new Error('Valor de pagamento inválido.')
+    if (typeof beforeValue !== 'string') throw new Error('Valor de pagamento invÃ¡lido.')
     return { ...base, payment: beforeValue }
   }
-  throw new Error('Campo de base não suportado para restauro.')
+  throw new Error('Campo de base nÃ£o suportado para restauro.')
 }
 
 function readDayFieldValue(day: TripFileV1['days'][number], field: string) {
@@ -1481,7 +1482,7 @@ function readDayFieldValue(day: TripFileV1['days'][number], field: string) {
   if (field === 'summary') return day.summary ?? ''
   if (field === 'notes') return day.notes ?? ''
   if (field === 'status') return day.status ?? ''
-  throw new Error('Campo de dia não suportado.')
+  throw new Error('Campo de dia nÃ£o suportado.')
 }
 
 function applyDayBeforeValue(
@@ -1491,23 +1492,23 @@ function applyDayBeforeValue(
 ) {
   if (field === 'baseId') {
     if (beforeValue !== null && typeof beforeValue !== 'string') {
-      throw new Error('Valor de baseId inválido no histórico.')
+      throw new Error('Valor de baseId invÃ¡lido no histÃ³rico.')
     }
     return { ...day, baseId: beforeValue }
   }
   if (field === 'summary') {
-    if (typeof beforeValue !== 'string') throw new Error('Valor de resumo inválido no histórico.')
+    if (typeof beforeValue !== 'string') throw new Error('Valor de resumo invÃ¡lido no histÃ³rico.')
     return { ...day, summary: beforeValue }
   }
   if (field === 'notes') {
-    if (typeof beforeValue !== 'string') throw new Error('Valor de notas inválido no histórico.')
+    if (typeof beforeValue !== 'string') throw new Error('Valor de notas invÃ¡lido no histÃ³rico.')
     return { ...day, notes: beforeValue }
   }
   if (field === 'status') {
-    if (typeof beforeValue !== 'string') throw new Error('Valor de estado inválido no histórico.')
+    if (typeof beforeValue !== 'string') throw new Error('Valor de estado invÃ¡lido no histÃ³rico.')
     return { ...day, status: beforeValue }
   }
-  throw new Error('Campo de dia não suportado para restauro.')
+  throw new Error('Campo de dia nÃ£o suportado para restauro.')
 }
 
 function readChecklistFieldValue(
@@ -1515,7 +1516,7 @@ function readChecklistFieldValue(
   field: string,
 ) {
   if (field === 'status') return checklist.status ?? ''
-  throw new Error('Campo de checklist não suportado.')
+  throw new Error('Campo de checklist nÃ£o suportado.')
 }
 
 function applyChecklistBeforeValue(
@@ -1524,10 +1525,10 @@ function applyChecklistBeforeValue(
   beforeValue: unknown,
 ) {
   if (field === 'status') {
-    if (typeof beforeValue !== 'string') throw new Error('Valor de estado inválido no histórico.')
+    if (typeof beforeValue !== 'string') throw new Error('Valor de estado invÃ¡lido no histÃ³rico.')
     return { ...checklist, status: beforeValue }
   }
-  throw new Error('Campo de checklist não suportado para restauro.')
+  throw new Error('Campo de checklist nÃ£o suportado para restauro.')
 }
 
 function readOptionGroupFieldValue(
@@ -1535,7 +1536,7 @@ function readOptionGroupFieldValue(
   field: string,
 ) {
   if (field === 'activeOptionId') return optionGroup.activeOptionId ?? null
-  throw new Error('Campo de grupo de opções não suportado.')
+  throw new Error('Campo de grupo de opÃ§Ãµes nÃ£o suportado.')
 }
 
 function applyOptionGroupBeforeValue(
@@ -1545,11 +1546,11 @@ function applyOptionGroupBeforeValue(
 ) {
   if (field === 'activeOptionId') {
     if (beforeValue !== null && typeof beforeValue !== 'string') {
-      throw new Error('Valor de activeOptionId inválido no histórico.')
+      throw new Error('Valor de activeOptionId invÃ¡lido no histÃ³rico.')
     }
     return { ...optionGroup, activeOptionId: beforeValue }
   }
-  throw new Error('Campo de grupo de opções não suportado para restauro.')
+  throw new Error('Campo de grupo de opÃ§Ãµes nÃ£o suportado para restauro.')
 }
 
 function readExpenseFieldValue(
@@ -1560,7 +1561,7 @@ function readExpenseFieldValue(
   const expense = expenses.find((entry) => entry.id === expenseId)
   if (field === '__created') return expense ?? null
   if (field === '__deleted') return expense ?? null
-  if (!expense) throw new Error('Gasto não encontrado para restauro.')
+  if (!expense) throw new Error('Gasto nÃ£o encontrado para restauro.')
   if (field === 'date') return expense.date
   if (field === 'category') return expense.category
   if (field === 'amount') return expense.amount
@@ -1569,7 +1570,7 @@ function readExpenseFieldValue(
   if (field === 'amountEur') return expense.amountEur ?? null
   if (field === 'status') return expense.status
   if (field === 'notes') return expense.notes ?? ''
-  throw new Error('Campo de gasto não suportado.')
+  throw new Error('Campo de gasto nÃ£o suportado.')
 }
 
 function applyExpenseBeforeValue(
@@ -1583,29 +1584,29 @@ function applyExpenseBeforeValue(
   }
   if (field === '__deleted') {
     if (!isRecord(beforeValue) || typeof beforeValue.id !== 'string') {
-      throw new Error('Valor de restauro de gasto inválido.')
+      throw new Error('Valor de restauro de gasto invÃ¡lido.')
     }
     const restored = beforeValue as TripFileV1['expenses'][number]
     return [...expenses.filter((entry) => entry.id !== expenseId), restored]
   }
 
   const index = expenses.findIndex((entry) => entry.id === expenseId)
-  if (index < 0) throw new Error('Gasto não encontrado para restauro.')
+  if (index < 0) throw new Error('Gasto nÃ£o encontrado para restauro.')
   const current = expenses[index]
   const updated = expenses.slice()
 
   if (field === 'date') {
-    if (typeof beforeValue !== 'string') throw new Error('Data de gasto inválida no histórico.')
+    if (typeof beforeValue !== 'string') throw new Error('Data de gasto invÃ¡lida no histÃ³rico.')
     updated[index] = { ...current, date: beforeValue }
     return updated
   }
   if (field === 'category') {
-    if (typeof beforeValue !== 'string') throw new Error('Categoria de gasto inválida no histórico.')
+    if (typeof beforeValue !== 'string') throw new Error('Categoria de gasto invÃ¡lida no histÃ³rico.')
     updated[index] = { ...current, category: beforeValue }
     return updated
   }
   if (field === 'amount') {
-    if (typeof beforeValue !== 'number') throw new Error('Valor de gasto inválido no histórico.')
+    if (typeof beforeValue !== 'number') throw new Error('Valor de gasto invÃ¡lido no histÃ³rico.')
     updated[index] = { ...current, amount: beforeValue }
     return updated
   }
@@ -1618,37 +1619,37 @@ function applyExpenseBeforeValue(
       beforeValue !== 'USD' &&
       beforeValue !== 'SGD'
     ) {
-      throw new Error('Moeda de gasto inválida no histórico.')
+      throw new Error('Moeda de gasto invÃ¡lida no histÃ³rico.')
     }
     updated[index] = { ...current, currency: beforeValue }
     return updated
   }
   if (field === 'perEurRate') {
-    if (typeof beforeValue !== 'number') throw new Error('Taxa de câmbio inválida no histórico.')
+    if (typeof beforeValue !== 'number') throw new Error('Taxa de cÃ¢mbio invÃ¡lida no histÃ³rico.')
     updated[index] = { ...current, perEurRate: beforeValue }
     return updated
   }
   if (field === 'amountEur') {
     if (beforeValue !== null && typeof beforeValue !== 'number') {
-      throw new Error('Montante em EUR inválido no histórico.')
+      throw new Error('Montante em EUR invÃ¡lido no histÃ³rico.')
     }
     updated[index] = { ...current, amountEur: beforeValue ?? undefined }
     return updated
   }
   if (field === 'status') {
     if (beforeValue !== 'estimated' && beforeValue !== 'reserved' && beforeValue !== 'paid') {
-      throw new Error('Estado de gasto inválido no histórico.')
+      throw new Error('Estado de gasto invÃ¡lido no histÃ³rico.')
     }
     updated[index] = { ...current, status: beforeValue }
     return updated
   }
   if (field === 'notes') {
-    if (typeof beforeValue !== 'string') throw new Error('Notas de gasto inválidas no histórico.')
+    if (typeof beforeValue !== 'string') throw new Error('Notas de gasto invÃ¡lidas no histÃ³rico.')
     updated[index] = { ...current, notes: beforeValue }
     return updated
   }
 
-  throw new Error('Campo de gasto não suportado para restauro.')
+  throw new Error('Campo de gasto nÃ£o suportado para restauro.')
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -1662,3 +1663,4 @@ function isIsoDate(value: string) {
 function roundTo2(value: number) {
   return Math.round((value + Number.EPSILON) * 100) / 100
 }
+

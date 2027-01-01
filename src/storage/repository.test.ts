@@ -1,13 +1,14 @@
 import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createTrip } from '../domain/factories.ts'
+import { createUuid } from '../utils/createUuid.ts'
 import { TravelDatabase } from './database.ts'
 import { TravelRepository } from './repository.ts'
 
 const databases: TravelDatabase[] = []
 
 function setup() {
-  const db = new TravelDatabase(`travel-test-${crypto.randomUUID()}`)
+  const db = new TravelDatabase(`travel-test-${createUuid()}`)
   const repository = new TravelRepository(db)
   databases.push(db)
   return { db, repository }

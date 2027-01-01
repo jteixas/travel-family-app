@@ -539,6 +539,7 @@ function ImportDialog({
   onClose: () => void
   onImported: (tripId: string) => void
 }) {
+  const hasTrips = trips.length > 0
   const [mode, setMode] = useState<ImportMode>('new')
   const [existingTripId, setExistingTripId] = useState<string>('')
   const [prepared, setPrepared] = useState<PreparedImport | null>(null)
@@ -553,6 +554,9 @@ function ImportDialog({
     setError('')
     setPrepared(null)
     try {
+      if (mode === 'update' && !existingTripId) {
+        throw new Error('Selecione uma viagem existente para atualizar.')
+      }
       const text = await file.text()
       const next = await prepareImport(text, mode, existingTripId || null)
       setPrepared(next)
@@ -605,13 +609,25 @@ function ImportDialog({
               className="w-full rounded-xl border border-slate-200 px-3 py-2"
               value={mode}
               onChange={(event) => {
-                setMode(event.target.value as ImportMode)
+                const nextMode = event.target.value as ImportMode
+                if (nextMode === 'update' && !hasTrips) return
+                setMode(nextMode)
+                if (nextMode === 'update' && !existingTripId) {
+                  setExistingTripId(trips[0]?.id ?? '')
+                }
                 setPrepared(null)
               }}
             >
               <option value="new">Nova viagem</option>
-              <option value="update">Atualizar existente</option>
+              <option value="update" disabled={!hasTrips}>
+                Atualizar existente
+              </option>
             </select>
+            {!hasTrips && (
+              <p className="mt-1 text-xs text-slate-500">
+                Sem viagens atuais: use “Nova viagem” na primeira importação.
+              </p>
+            )}
           </label>
 
           <label className="text-sm">
