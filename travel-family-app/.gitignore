@@ -24,3 +24,10 @@ dist-ssr
 *.sw?
 playwright-report
 test-results
+
+# Local/private project files
+*.trip.json
+!README.md
+travel.code-workspace
+*.md
+*.pdf
