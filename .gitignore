@@ -27,7 +27,6 @@ test-results
 
 # Local/private project files
 *.trip.json
-!README.md
+!examples/*.example.trip.json
 travel.code-workspace
-*.md
-*.pdf
+prompt-copilot-app-roteiros.md

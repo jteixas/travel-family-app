@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.0",
+  "trip": {
+    "id": "trip-asia-2027",
+    "name": "Ásia 2027 (exemplo fictício)",
+    "startDate": "2027-11-05",
+    "endDate": "2027-11-28",
+    "travellers": 2,
+    "baseCurrency": "EUR"
+  },
+  "exchangeRates": [
+    { "currency": "THB", "perEur": 37.5 },
+    { "currency": "VND", "perEur": 27100 }
+  ],
+  "bases": [
+    {
+      "id": "base-bangkok",
+      "name": "Banguecoque",
+      "checkIn": "2027-11-05",
+      "checkOut": "2027-11-08",
+      "recommendedAreas": "Sukhumvit, Ari",
+      "avoidAreas": "Bairros muito turísticos à noite",
+      "tips": ["Levar dinheiro trocado para mercados"],
+      "warnings": ["Trânsito intenso em hora de ponta"],
+      "apps": ["Grab", "Google Maps"],
+      "payment": "Cartão e numerário"
+    }
+  ],
+  "days": [
+    {
+      "id": "day-2027-11-05",
+      "date": "2027-11-05",
+      "number": 1,
+      "baseId": "base-bangkok",
+      "summary": "Chegada e adaptação ao fuso",
+      "notes": "",
+      "status": "planned"
+    }
+  ],
+  "places": [
+    {
+      "id": "place-grand-palace",
+      "baseId": "base-bangkok",
+      "name": "Grand Palace",
+      "category": "poi",
+      "lat": 13.7501,
+      "lng": 100.4913,
+      "address": "Na Phra Lan Rd, Bangkok",
+      "url": "https://example.test/grand-palace"
+    }
+  ],
+  "activities": [
+    {
+      "id": "activity-2027-11-05-01",
+      "dayId": "day-2027-11-05",
+      "placeId": "place-grand-palace",
+      "title": "Passeio inicial",
+      "startTime": "16:00",
+      "endTime": "18:00",
+      "timeText": "Fim de tarde",
+      "durationHours": 2,
+      "category": "culture",
+      "priority": "recommended",
+      "planningStatus": "planned",
+      "executionStatus": "todo",
+      "rating": null,
+      "notes": "",
+      "optionGroupId": null
+    }
+  ],
+  "optionGroups": [],
+  "transfers": [],
+  "walkingRoutes": [],
+  "budget": {
+    "contingencyPct": {
+      "economy": 10,
+      "realistic": 12,
+      "comfort": 15
+    },
+    "lines": [
+      {
+        "id": "budget-food",
+        "category": "food",
+        "economy": 500,
+        "realistic": 700,
+        "comfort": 900,
+        "notes": "Valores fictícios"
+      }
+    ]
+  },
+  "expenses": [],
+  "checklist": [
+    {
+      "id": "check-passport",
+      "task": "Confirmar validade do passaporte",
+      "period": "antes de viajar",
+      "dueDate": "2027-10-10",
+      "priority": "high",
+      "status": "todo",
+      "notes": ""
+    }
+  ]
+}
